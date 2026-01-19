@@ -21,25 +21,8 @@ const FolderNameModal = ({ title, onConfirm, onCancel, existingNames = [], initi
       }
     }, 100)
 
-    // Prevent any parent handlers from interfering with keyboard input
-    const handleKeyboardEvent = (e) => {
-      e.stopPropagation()
-    }
-
-    // Add keyboard event listeners to ensure input works
-    if (inputRef.current) {
-      inputRef.current.addEventListener('keydown', handleKeyboardEvent, true)
-      inputRef.current.addEventListener('keypress', handleKeyboardEvent, true)
-      inputRef.current.addEventListener('keyup', handleKeyboardEvent, true)
-    }
-
     return () => {
       clearTimeout(timeoutId)
-      if (inputRef.current) {
-        inputRef.current.removeEventListener('keydown', handleKeyboardEvent, true)
-        inputRef.current.removeEventListener('keypress', handleKeyboardEvent, true)
-        inputRef.current.removeEventListener('keyup', handleKeyboardEvent, true)
-      }
     }
   }, [])
 
