@@ -27,4 +27,48 @@
   .glass-dark {
     @apply bg-gray-900/80 backdrop-blur-md;
   }
+
+  /* Responsive grid square sizing with 300x300 minimum */
+  .grid-square {
+    width: 350px;
+    height: 350px;
+    min-width: 300px;
+    min-height: 300px;
+    flex-shrink: 0; /* Prevent squares from shrinking */
+  }
+
+  /* Grid container ensures columns don't shrink below square size */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(350px, 350px));
+    gap: 1.5rem;
+    width: fit-content;
+    margin: 0 auto;
+  }
+
+  /* Large screens: 350x350 */
+  @media (max-width: 1400px) {
+    .grid-square {
+      width: 320px;
+      height: 320px;
+    }
+
+    .photo-grid {
+      grid-template-columns: repeat(4, minmax(320px, 320px));
+    }
+  }
+
+  /* Medium screens: 300x300 (minimum) */
+  @media (max-width: 1200px) {
+    .grid-square {
+      width: 300px;
+      height: 300px;
+    }
+
+    .photo-grid {
+      grid-template-columns: repeat(4, minmax(300px, 300px));
+    }
+  }
+
+  /* Very small screens: Stay at 300x300, rely on overflow scroll */
 }

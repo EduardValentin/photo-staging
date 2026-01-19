@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain, dialog } = require('electron')
 const path = require('path')
+const fs = require('fs')
 const { initStorage, saveData, loadData, savePhoto, deletePhoto, clearAllPhotos } = require('./storage')
 
 let mainWindow = null
@@ -123,11 +124,30 @@ ipcMain.handle('photo:clear', async (event, fileNames) => {
   }
 })
 
-ipcMain.handle('photo:get-path', (event, fileName) => {
+ipcMain.handle('photo:get-path', async (event, fileName) => {
   try {
     const photoPath = path.join(app.getPath('userData'), 'photos', fileName)
-    return { success: true, path: photoPath }
+
+    // Read file as base64 to bypass Electron security restrictions
+    const fileData = fs.readFileSync(photoPath)
+    const base64Data = fileData.toString('base64')
+
+    // Determine mime type from extension
+    const ext = path.extname(fileName).toLowerCase()
+    const mimeTypes = {
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.png': 'image/png',
+      '.gif': 'image/gif',
+      '.webp': 'image/webp'
+    }
+    const mimeType = mimeTypes[ext] || 'image/png'
+
+    // Return as data URL
+    const dataUrl = `data:${mimeType};base64,${base64Data}`
+    return { success: true, dataUrl }
   } catch (error) {
+    console.error('Failed to read photo:', error)
     return { success: false, error: error.message }
   }
 })

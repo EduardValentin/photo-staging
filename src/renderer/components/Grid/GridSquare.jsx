@@ -16,6 +16,8 @@ const GridSquare = ({ position, photo, folder, folders, setFolders, onUpload }) 
     } else {
       setPhotoUrl(null)
     }
+    // Reset hover state when photo changes
+    setIsHovering(false)
   }, [photo])
 
   const loadPhotoUrl = async () => {
@@ -24,7 +26,7 @@ const GridSquare = ({ position, photo, folder, folders, setFolders, onUpload }) 
     try {
       const result = await window.electronAPI.getPhotoPath(photo.fileName)
       if (result.success) {
-        setPhotoUrl(`file://${result.path}`)
+        setPhotoUrl(result.dataUrl)
       }
     } catch (error) {
       console.error('Failed to load photo:', error)
@@ -110,14 +112,12 @@ const GridSquare = ({ position, photo, folder, folders, setFolders, onUpload }) 
 
   drag(drop(ref))
 
-  const squareSize = 'w-64 h-64' // Fixed size for each square
-
   if (!photo) {
     // Empty square
     return (
       <div
         ref={ref}
-        className={`${squareSize} border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-primary-400 hover:bg-primary-50 transition-all ${
+        className={`grid-square border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-primary-400 hover:bg-primary-50 transition-all ${
           isOver ? 'border-primary-500 bg-primary-100' : ''
         }`}
         onClick={handleClick}
@@ -132,7 +132,7 @@ const GridSquare = ({ position, photo, folder, folders, setFolders, onUpload }) 
   return (
     <div
       ref={ref}
-      className={`${squareSize} relative rounded-lg overflow-hidden cursor-move ${
+      className={`grid-square relative rounded-lg overflow-hidden cursor-move ${
         isDragging ? 'opacity-50' : ''
       } ${isOver ? 'ring-4 ring-primary-400' : ''}`}
       onMouseEnter={() => setIsHovering(true)}

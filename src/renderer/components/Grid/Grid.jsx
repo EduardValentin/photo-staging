@@ -100,11 +100,11 @@ const GridContent = ({ folder, folders, setFolders }) => {
   return (
     <div
       ref={drop}
-      className={`w-full h-full flex items-center justify-center transition-colors ${
+      className={`w-full min-h-full transition-colors ${
         isOver ? 'bg-primary-50' : ''
       }`}
     >
-      <div className="grid grid-cols-3 gap-6 max-w-5xl mx-auto">
+      <div className="photo-grid py-4">
         {Array.from({ length: GRID_SIZE }, (_, index) => {
           const photo = photos.find(p => p.position === index)
           return (
