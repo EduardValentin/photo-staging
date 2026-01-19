@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import Button from '../shared/Button'
-import { UploadIcon, TrashIcon } from '../shared/Icon'
+import { UploadIcon, TrashIcon, GridIcon } from '../shared/Icon'
 import ConfirmModal from '../Modals/ConfirmModal'
 
 const ActionBar = ({ folder, folders, setFolders }) => {
@@ -103,6 +103,31 @@ const ActionBar = ({ folder, folders, setFolders }) => {
     }
   }
 
+  const handleTidyUp = () => {
+    if (!folder || !folder.photos || folder.photos.length === 0) {
+      return
+    }
+
+    // Sort photos by current position
+    const sortedPhotos = [...folder.photos].sort((a, b) => a.position - b.position)
+
+    // Reassign positions starting from 0
+    const tidiedPhotos = sortedPhotos.map((photo, index) => ({
+      ...photo,
+      position: index
+    }))
+
+    // Update folders
+    const updatedFolders = folders.map(f => {
+      if (f.id === folder.id) {
+        return { ...f, photos: tidiedPhotos }
+      }
+      return f
+    })
+
+    setFolders(updatedFolders)
+  }
+
   const generateId = () => {
     return Date.now().toString(36) + Math.random().toString(36).substr(2)
   }
@@ -121,6 +146,16 @@ const ActionBar = ({ folder, folders, setFolders }) => {
           >
             <UploadIcon className="w-5 h-5" />
             Upload Photo
+          </Button>
+
+          <Button
+            onClick={handleTidyUp}
+            variant="secondary"
+            className="flex items-center gap-2"
+            disabled={!folder || photoCount === 0}
+          >
+            <GridIcon className="w-5 h-5" />
+            Tidy Up
           </Button>
 
           <Button
